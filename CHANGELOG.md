@@ -2,6 +2,21 @@
 
 All notable changes to `@ak--47/dungeon-master`.
 
+## 1.9.1
+
+### Changed
+
+- Requires mixpanel-import ^3.7.4: rejected event batches now report as failed.
+  The sender sets `filterMixpanelNoise: false`, so event imports no longer read
+  file or array input twice.
+
+### Fixed
+
+- The import Problems report counted `errors` as an array. mixpanel-import
+  returns an object (message -> count), so the count was always 0 and no error
+  message printed. The report now prints the total and the top message.
+- Event imports log a warning with the top error message when `failed > 0`.
+
 ## 1.9.0 - Unreleased
 
 Engine fixes found while rebuilding the 22 vertical dungeons. Most of them
