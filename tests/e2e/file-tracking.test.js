@@ -10,7 +10,8 @@ const require = createRequire(import.meta.url);
 const { determineDataType } = require('mixpanel-import/components/parsers.js');
 const Job = require('mixpanel-import/components/job.js');
 
-const GCS_TEST_PREFIX = 'gs://your-dm4-bucket/tests';
+// Set GCS_TEST_PREFIX (e.g. gs://<bucket>/tests) to run the GCS suites.
+const GCS_TEST_PREFIX = process.env.GCS_TEST_PREFIX;
 const gcs = new Storage();
 const timeout = 120_000;
 // Isolated per-file tmp dir avoids races with parallel e2e files that wipe ./data.
@@ -120,7 +121,7 @@ describe.sequential('file tracking', () => {
 	}, timeout);
 });
 
-describe.sequential('GCS file tracking', () => {
+describe.skipIf(!GCS_TEST_PREFIX).sequential('GCS file tracking', () => {
 
 	test('getWrittenFiles tracks GCS paths', async () => {
 		const testDir = `${GCS_TEST_PREFIX}/gcs-track-${Date.now()}`;
@@ -186,7 +187,7 @@ describe.sequential('GCS file tracking', () => {
  * extension-based gzip detection. Fix: write without gzip so content matches
  * the .csv/.json extension and mixpanel-import reads plain text.
  */
-describe.sequential('GCS round-trip (write → read → parse)', () => {
+describe.skipIf(!GCS_TEST_PREFIX).sequential('GCS round-trip (write → read → parse)', () => {
 
 	async function drainStream(stream) {
 		const records = [];

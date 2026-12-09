@@ -49,6 +49,7 @@ export default {
 			timeout: TIMEOUT,
 			env: {
 				...process.env,
+				WAREHOUSE_BQ_PROJECT: 'your-gcp-project',
 				BEARER_TOKEN: '',
 			},
 		});

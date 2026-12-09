@@ -39,7 +39,11 @@ const REPO_ROOT = resolve(__dirname, '../../../');
 
 dotenv.config({ path: resolve(REPO_ROOT, '.env') });
 
-const BASE = 'https://powertools.invalid';
+const BASE = process.env.POWERTOOLS_BASE;
+if (!BASE) {
+	console.error('POWERTOOLS_BASE is not set. Add the Power Tools API base URL to .env.');
+	process.exit(1);
+}
 const CLIENT_ID = 'dungeon-master';
 const REGION = 'US';
 const SA_TTL_DAYS = 30;

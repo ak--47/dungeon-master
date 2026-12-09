@@ -12,7 +12,6 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(__dirname, '../../../');
 const PT_PATH = resolve(REPO_ROOT, '.claude/skills/powertools/pt.mjs');
 const TEMPLATE_PATH = resolve(__dirname, 'GAPS-template.md');
-const BQ_PROJECT = 'your-gcp-project';
 const BQ_LOCATION = 'US';
 const DRY_RUN_PROJECT_ID = '<project_id>';
 const PREVIEW_BLOCKLIST = ['DROP', 'DELETE', 'TRUNCATE', 'ALTER', 'CREATE', 'INSERT', 'UPDATE'];
@@ -20,6 +19,12 @@ const TIMING_ONLY_KEYS = new Set(['duration_ms', 'duration_human']);
 const DATASET_IDENTIFIER_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 dotenv.config({ path: resolve(REPO_ROOT, '.env') });
+
+export function bqProject() {
+	const project = process.env.WAREHOUSE_BQ_PROJECT;
+	if (!project) throw new Error('WAREHOUSE_BQ_PROJECT is not set. Add the BigQuery project id to .env.');
+	return project;
+}
 
 export function normalizeDatasetName(name) {
 	const normalized = String(name || 'dungeon')
@@ -42,7 +47,7 @@ export function buildSchemaString(columns) {
 	return columns.map((column) => `${column.name}:${column.bqType}`).join(',');
 }
 
-export function buildBigQueryLoadArgs({ projectId = BQ_PROJECT, dataset, table, filePath }) {
+export function buildBigQueryLoadArgs({ projectId = bqProject(), dataset, table, filePath }) {
 	const args = [
 		`--project_id=${projectId}`,
 		'load',
@@ -62,7 +67,7 @@ export function replaceDatasetPlaceholder(sql, dataset) {
 }
 
 export function qualifyDataset(dataset) {
-	return `${BQ_PROJECT}.${dataset}`;
+	return `${bqProject()}.${dataset}`;
 }
 
 export function buildWarehouseMetricSql(sql, dataset) {
@@ -331,8 +336,8 @@ function renderGaps({ dungeonPath, warehouseDir, dataset, sourceId, tables, note
 
 function commandPlan({ projectId, dataset, tables, sourceId = '<source_id>' }) {
 	const listBody = { project_id: String(projectId) };
-	const mkArgs = [`--project_id=${BQ_PROJECT}`, 'mk', '--dataset', `--location=${BQ_LOCATION}`, dataset];
-	const commands = [{ label: 'preflight:ls', command: `bq --project_id=${BQ_PROJECT} ls --max_results=1` }];
+	const mkArgs = [`--project_id=${bqProject()}`, 'mk', '--dataset', `--location=${BQ_LOCATION}`, dataset];
+	const commands = [{ label: 'preflight:ls', command: `bq --project_id=${bqProject()} ls --max_results=1` }];
 	commands.push({
 		label: 'docs:getWarehouseMetrics',
 		command: `node .claude/skills/powertools/pt.mjs /crud/getWarehouseMetrics --get`,
@@ -345,7 +350,7 @@ function commandPlan({ projectId, dataset, tables, sourceId = '<source_id>' }) {
 	for (const table of tables) {
 		commands.push({
 			label: `load:${table.table}`,
-			command: `bq ${buildBigQueryLoadArgs({ projectId: BQ_PROJECT, dataset, table, filePath: table.filePath }).join(' ')}`,
+			command: `bq ${buildBigQueryLoadArgs({ projectId: bqProject(), dataset, table, filePath: table.filePath }).join(' ')}`,
 		});
 	}
 	commands.push({
@@ -451,7 +456,7 @@ function listWarehouseMetrics(projectId) {
 }
 
 function runBigQueryLs() {
-	const exec = runCommand('bq', [`--project_id=${BQ_PROJECT}`, 'ls', '--max_results=1']);
+	const exec = runCommand('bq', [`--project_id=${bqProject()}`, 'ls', '--max_results=1']);
 	const spawnError = formatSpawnError('bq', exec);
 	if (spawnError) {
 		throw new Error(`${spawnError}\n${exec.stdout}${exec.stderr}`.trim());
@@ -462,7 +467,7 @@ function runBigQueryLs() {
 }
 
 function runBigQueryMk(dataset) {
-	const exec = runCommand('bq', [`--project_id=${BQ_PROJECT}`, 'mk', '--dataset', `--location=${BQ_LOCATION}`, dataset]);
+	const exec = runCommand('bq', [`--project_id=${bqProject()}`, 'mk', '--dataset', `--location=${BQ_LOCATION}`, dataset]);
 	const spawnError = formatSpawnError('bq', exec);
 	if (spawnError) {
 		throw new Error(`${spawnError}\n${exec.stdout}${exec.stderr}`.trim());
@@ -474,7 +479,7 @@ function runBigQueryMk(dataset) {
 }
 
 function runBigQueryLoad(dataset, table) {
-	const exec = runCommand('bq', buildBigQueryLoadArgs({ projectId: BQ_PROJECT, dataset, table, filePath: table.filePath }));
+	const exec = runCommand('bq', buildBigQueryLoadArgs({ projectId: bqProject(), dataset, table, filePath: table.filePath }));
 	const spawnError = formatSpawnError('bq', exec);
 	if (spawnError) {
 		throw new Error(`${spawnError}\n${exec.stdout}${exec.stderr}`.trim());

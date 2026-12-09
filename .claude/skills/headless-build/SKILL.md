@@ -78,10 +78,9 @@ entities created through that path land back under the service account.
 
 ## Reference implementation
 
-`dungeons/user/acme/build/` is the worked example — read it before writing a
-new one. (It is gitignored with the rest of `dungeons/user/`, so it lives only in
-the working copy.) Contoso's equivalent is
-`~/code/mixpanel-headless/ak/customer_contoso/`.
+Read an existing `dungeons/user/<name>/build/` folder before writing a new
+one. (It is gitignored with the rest of `dungeons/user/`, so it lives only in
+the working copy.)
 
 ## Layout
 
@@ -120,7 +119,7 @@ hardcode a number no longer tied to a knob.
 ### 2. Probe the project before designing
 
 Capabilities differ per project. Run a throwaway probe and design around what
-actually works. Verified on both Acme and Contoso:
+actually works. Verified on two customer builds:
 
 - Insights `group_by` / `where` / saved-cohort filters: **work**.
 - Funnels `group_by`: **silently does not segment** — returns rows identical to

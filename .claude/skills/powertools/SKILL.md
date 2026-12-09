@@ -6,7 +6,7 @@ argument-hint: '[what to do, e.g. "get schema for project 12345" or "copy projec
 
 # Power Tools API
 
-Base URL: `https://powertools.invalid`
+Base URL: `POWERTOOLS_BASE` in `.env` (internal; not published here)
 
 ## Auth model — read this first
 

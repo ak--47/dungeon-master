@@ -12,7 +12,6 @@ export const artifactRoot = resolve(root, 'tmp/alignment-1.8.2');
 export const projectId = 4063241;
 export const eventLimit = 25000000;
 export const runProperty = 'alignment_run_id';
-const baseUrl = 'https://powertools.invalid';
 
 export function readJson(path, fallback) {
   return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : fallback;
@@ -75,6 +74,8 @@ export function isolate(events, profiles, runId) {
 async function powerTools(endpoint, body = {}) {
   dotenv.config({ path: resolve(root, '.env') });
   if (!process.env.BEARER_TOKEN) throw new Error('BEARER_TOKEN is required');
+  const baseUrl = process.env.POWERTOOLS_BASE;
+  if (!baseUrl) throw new Error('POWERTOOLS_BASE is required');
   const response = await fetch(baseUrl + endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.BEARER_TOKEN}` },

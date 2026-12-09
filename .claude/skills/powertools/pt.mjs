@@ -24,7 +24,11 @@ import dotenv from 'dotenv';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: resolve(__dirname, '../../../.env') });
 
-const BASE = 'https://powertools.invalid';
+const BASE = process.env.POWERTOOLS_BASE;
+if (!BASE) {
+	console.error('POWERTOOLS_BASE is not set. Add the Power Tools API base URL to .env.');
+	process.exit(1);
+}
 const CLIENT_ID = 'dungeon-master';
 
 const args = process.argv.slice(2);

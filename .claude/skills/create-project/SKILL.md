@@ -25,7 +25,7 @@ handoff; never run it automatically during offline verification.
 ## What it does
 
 All work runs through the orchestrator `provision.mjs` (this skill's directory),
-which calls the [power-tools API](https://powertools.invalid)
+which calls the power-tools API (base URL from `POWERTOOLS_BASE` in `.env`)
 in order:
 
 1. **createProject** — name derived from the dungeon's `OVERVIEW` (`NAME:` line), region `US`, timezone `UTC` (set as a follow-up by the endpoint).

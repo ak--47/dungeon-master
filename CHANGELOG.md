@@ -2,6 +2,24 @@
 
 All notable changes to `@ak--47/dungeon-master`.
 
+## 1.9.2
+
+### Security
+
+- Removed internal service hosts, cloud project and bucket names, local paths,
+  and customer names from the shipped skills, tests, and docs. Earlier versions
+  (1.5.4 to 1.9.1) are deprecated on npm for this reason. No credentials were
+  exposed.
+
+### Changed
+
+- The Power Tools skills (`powertools`, `create-project`) and the live alignment
+  harness read the API base URL from `POWERTOOLS_BASE` and exit when it is unset.
+- `warehouse-metrics` reads the BigQuery project from `WAREHOUSE_BQ_PROJECT` and
+  throws when it is unset.
+- The GCS e2e suites in `tests/e2e/file-tracking.test.js` run only when
+  `GCS_TEST_PREFIX` is set.
+
 ## 1.9.1
 
 ### Changed

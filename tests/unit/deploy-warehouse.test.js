@@ -49,6 +49,9 @@ function sampleTables() {
 	];
 }
 
+// qualifyDataset and the bq arg builders read the BigQuery project from env.
+process.env.WAREHOUSE_BQ_PROJECT = 'your-gcp-project';
+
 describe('warehouse-metrics helpers', () => {
 	test('normalizes dataset names per dungeon name', () => {
 		expect(normalizeDatasetName('My Buddy')).toBe('dm_my_buddy');
