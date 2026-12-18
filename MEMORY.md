@@ -9,4 +9,4 @@ fixed. Capped at 5,000 words; see the Memory section of
 
 ## shipped
 
-- 2026-12-18: added this file, the cap check (`scripts/check-memory-cap.mjs`, run by `tests/alignment/memory-cap.test.js`), and the `audit-dm4` and `powertools` rows in the AGENTS.md skills table.
+- 2026-12-18: added this file, the cap check (`scripts/check-memory-cap.mjs`, run by `npm test` and `npm run check:memory`), and the `audit-dm4` and `powertools` rows in the AGENTS.md skills table.

@@ -290,8 +290,8 @@ anything durable out of the entries about to leave, then move whole
 entries verbatim, oldest first, into `memory-archive/YYYY-MM.md`.
 Archived entries are never edited or rewritten.
 
-`scripts/check-memory-cap.mjs` enforces the cap. [tests/alignment/memory-cap.test.js](tests/alignment/memory-cap.test.js)
-runs it: `npx vitest run --config tests/alignment/vitest.config.js tests/alignment/memory-cap.test.js`.
+`scripts/check-memory-cap.mjs` enforces the cap. `npm test` runs it after vitest; run it
+alone with `npm run check:memory`.
 
 ## TODO
 
