@@ -40,7 +40,8 @@
 	},
 	"scripts": {
 		"post": "npm publish",
-		"test": "NODE_ENV=test vitest run",
+		"test": "NODE_ENV=test vitest run && npm run check:memory",
+		"check:memory": "node scripts/check-memory-cap.mjs",
 		"test:coverage": "NODE_ENV=test vitest run --coverage",
 		"typecheck": "tsc --noEmit",
 		"dev": "nodemon scratch.mjs --ignore ./data/*",

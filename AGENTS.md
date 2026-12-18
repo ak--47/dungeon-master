@@ -1,4 +1,4 @@
-# CLAUDE.md
+# AGENTS.md
 
 This file provides guidance to Claude Code when working in this repository.
 
@@ -28,7 +28,7 @@ The default export accepts: a config object, a path to a `.js`/`.mjs`/`.json` du
 | Full `Dungeon` interface | [types.d.ts](types.d.ts) |
 | Changelog | [CHANGELOG.md](CHANGELOG.md) |
 
-If a question is about the user-facing API, presets, hook recipes, or property type helpers — read those docs, not this one. CLAUDE.md is only the project-Claude contract.
+If a question is about the user-facing API, presets, hook recipes, or property type helpers — read those docs, not this one. This file (`CLAUDE.md` imports it) is only the project agent contract.
 
 Start alignment work with these docs; normal authoring does not require reopening
 the analytics checkout or rerunning a long sweep. Revisit source and executable
@@ -219,6 +219,8 @@ Schema → hooks → verify → provision → build, with release validation. Ca
 | `/create-project <dungeon-path>` | Provisions a real Mixpanel project for an existing dungeon via the power-tools API (createProject + setTimezone UTC + mintServiceAccount + addGroupKey + setBusinessContext), then writes `credentials` back into the dungeon. Always creates fresh. Needs `BEARER_TOKEN` + `ORG_ID` in `.env`. Orchestrator: [.claude/skills/create-project/provision.mjs](.claude/skills/create-project/provision.mjs). |
 | `/headless-build <dungeon-path>` | AFTER data is loaded: builds the demoable Mixpanel environment with `mixpanel_headless` — dashboards whose narrative is computed live, Lexicon enrichment, cohorts, custom properties, behaviors/metrics/formulas, annotations — then re-measures every hook story **against the live project** and fails on a miss. Build code lives in `dungeons/user/<name>/build/`. |
 | `/warehouse-metrics <dungeon-path>` | AFTER a warehouse dungeon has run: loads the emitted `-WAREHOUSE-*` tables into BigQuery, connects the dataset to Mixpanel with the existing powertools macro, previews each metric SQL, and saves warehouse metrics when the CRUD endpoints are available. Dry-run is the review path; the direct live script does not prompt, so explicit operator consent is required before live execution. If the list route 404s, it still loads/connects and writes `warehouse/GAPS.md` for manual setup. |
+| `/powertools <task>` | Calls the Mixpanel Power Tools API: schema export (get-schema), event volumes, project CRUD, query methods, macros, or snapshotting a prod project's schema to copy it into a dungeon. Companion to `/create-project`, which handles provisioning. |
+| `/audit-dm4 [--since ISO-date] [--limit N] [dungeons]` | Audits recent production dungeons built by DM4: measures their local output, traces trends that miss their claims to causes in both codebases, and writes recommendations for DM4 prompts, rendering, calibration, and verification. Recommendations only; no runtime fixes or live imports. |
 
 Use the existing `scripts/verify-runner.mjs` — do not create a new runner.
 
@@ -269,6 +271,27 @@ manifest from the run's own event stream. `warehouseMetrics` is NOT part of
 - **Hooks are a single function** on the dungeon config receiving `(record, type, meta)`. Type discriminates the record shape and metadata. See [HOOKS.md §1](HOOKS.md) for the full type table.
 - **Progress callback** (`onProgress`): fault-tolerant, throttled (default 500ms), disabled after 3 throws. Three phases — `generation`, `import`, `step`. Return value includes `progress: { updates, errors, disabled }`.
 - **Test count + wall time are not pinned.** `npm test` reports current numbers; treat any specific count in older docs as historical.
+
+## Memory
+
+**[MEMORY.md](MEMORY.md)** at the repo root is the running log of
+shipped work and decisions. Newest first. Read it before you change
+behavior that a past decision set, or when a task refers to earlier
+work. Update it every time you ship: what shipped, what was decided,
+what broke and how it was fixed. Open `memory-archive/` only when a
+task needs history older than the live file.
+
+**MEMORY.md is capped at 5,000 words, and an entry is an index, not a
+record**: date, what shipped or was decided, and a link to the spec,
+doc, or plan carrying the real detail. Every agent that reads it pays
+for its size, so a long entry means something didn't get written into
+the right file. When the file passes 5,000 words, sweep it: promote
+anything durable out of the entries about to leave, then move whole
+entries verbatim, oldest first, into `memory-archive/YYYY-MM.md`.
+Archived entries are never edited or rewritten.
+
+`scripts/check-memory-cap.mjs` enforces the cap. `npm test` runs it after vitest; run it
+alone with `npm run check:memory`.
 
 ## TODO
 
