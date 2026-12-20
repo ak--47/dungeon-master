@@ -1,6 +1,6 @@
 {
 	"name": "@ak--47/dungeon-master",
-	"version": "1.9.2",
+	"version": "1.9.3",
 	"description": "generate fancy datasets",
 	"type": "module",
 	"main": "index.js",
@@ -83,7 +83,7 @@
 		"dotenv": "^16.4.5",
 		"hyparquet-writer": "^0.6.1",
 		"mixpanel": "^0.18.0",
-		"mixpanel-import": "^3.7.4",
+		"mixpanel-import": "^3.8.0",
 		"p-limit": "^3.1.0",
 		"pino": "^9.0.0",
 		"pino-pretty": "^11.0.0",

@@ -2,6 +2,12 @@
 
 All notable changes to `@ak--47/dungeon-master`.
 
+## 1.9.3
+
+### Security
+
+- Bumped `mixpanel-import` to `^3.8.0`. It fixes advisories in `stream-json`, `undici`, `ws`, `multer`, and `express`. Import results are unchanged.
+
 ## 1.9.2
 
 ### Security
