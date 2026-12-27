@@ -102,7 +102,7 @@ Check symlink handling in the package separately from workspace discovery.
 Verify `git ls-files .superpowers` is empty and `.gitignore` covers the directory.
 Ignoring an already tracked file does not untrack it. Obtain authorization before
 removing index entries; preserve local reports. Archive completed plan folders
-whole under `plans/archived/`; leave active or ambiguous work in place.
+whole under `plans/completed/`; leave active or ambiguous work in place.
 
 ## Report and optional shipping handoff
 

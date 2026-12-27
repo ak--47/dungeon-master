@@ -6,12 +6,16 @@ import { parse } from 'yaml';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const skillsRoot = path.join(root, '.claude/skills');
+// Skills that package.json "files" leaves out of the npm package are for people who change the engine, not for users.
+const internal = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).files
+	.map(entry => /^!\.claude\/skills\/([^/]+)\/$/.exec(entry)?.[1]).filter(Boolean);
+const shippedSkills = () => fs.readdirSync(skillsRoot, { withFileTypes: true })
+	.filter(entry => entry.isDirectory() && !internal.includes(entry.name));
 const readSkill = (name) => fs.readFileSync(path.join(skillsRoot, name, 'SKILL.md'), 'utf8');
 
 describe('1.8.1 skill contracts', () => {
-	test('all ten skills share a resolvable proof contract through both aliases', () => {
-		const names = fs.readdirSync(skillsRoot, { withFileTypes: true })
-			.filter(entry => entry.isDirectory()).map(entry => entry.name);
+	test('all ten shipped skills share a resolvable proof contract through both aliases', () => {
+		const names = shippedSkills().map(entry => entry.name);
 		expect(names).toHaveLength(10);
 		const contract = path.join(skillsRoot, 'verify-dungeon/references/alignment-contract.md');
 		for (const name of names) {
@@ -137,7 +141,7 @@ describe('1.8.0 skill contracts', () => {
 	});
 
 	test('every shipped skill has valid discoverable YAML frontmatter', () => {
-		for (const entry of fs.readdirSync(skillsRoot, { withFileTypes: true })) {
+		for (const entry of shippedSkills()) {
 			if (!entry.isDirectory()) continue;
 			const text = readSkill(entry.name);
 			const frontmatter = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);

@@ -64,7 +64,7 @@ tests/{unit,integration,e2e,engine,alignment}/ # executable tests and evidence J
 docs/alignment/          # current contracts, recipes, validation, and live report
 docs/alignment/archive/1.8.1/ # preserved historical repair checkpoints
 docs/guides/             # per-version upgrade guides through 1.9.0
-plans/                   # implementation plans (gitignored, local only). Active: plans/<name>/. Finished: move the whole folder to plans/archived/<name>/ together with its request docs, measurement scripts, and reply — that is the repo convention.
+plans/                   # specs and plans (gitignored, local only): see Plans below. A finished folder moves whole, with its request docs, measurement scripts and reply
 ```
 
 ## Commands
@@ -72,6 +72,8 @@ plans/                   # implementation plans (gitignored, local only). Active
 ```bash
 npm test                    # full Vitest suite
 npm run typecheck           # tsc --noEmit
+npm run lint                # oxlint
+npm run check:memory        # MEMORY.md word cap (npm test runs it too)
 npm run dev                 # nodemon scratch.mjs
 npm run prune               # clear ./data and ./tmp
 ```
@@ -272,29 +274,49 @@ manifest from the run's own event stream. `warehouseMetrics` is NOT part of
 - **Progress callback** (`onProgress`): fault-tolerant, throttled (default 500ms), disabled after 3 throws. Three phases — `generation`, `import`, `step`. Return value includes `progress: { updates, errors, disabled }`.
 - **Test count + wall time are not pinned.** `npm test` reports current numbers; treat any specific count in older docs as historical.
 
-## Memory
+<!-- ak-repo-setup:plans v2 -->
+## Plans
 
-**[MEMORY.md](MEMORY.md)** at the repo root is the running log of
-shipped work and decisions. Newest first. Read it before you change
-behavior that a past decision set, or when a task refers to earlier
-work. Update it every time you ship: what shipped, what was decided,
-what broke and how it was fixed. Open `memory-archive/` only when a
-task needs history older than the live file.
+Specs, plans, research notes and working context go in `plans/`, not in root files or an ad-hoc `docs/` folder. One file
+(`<yyyy-mm-dd>-<desc>.md`) or one folder per effort. Move it whole when its state changes.
 
-**MEMORY.md is capped at 5,000 words, and an entry is an index, not a
-record**: date, what shipped or was decided, and a link to the spec,
-doc, or plan carrying the real detail. Every agent that reads it pays
-for its size, so a long entry means something didn't get written into
-the right file. When the file passes 5,000 words, sweep it: promote
-anything durable out of the entries about to leave, then move whole
-entries verbatim, oldest first, into `memory-archive/YYYY-MM.md`.
-Archived entries are never edited or rewritten.
+- `plans/active/`: work in progress.
+- `plans/completed/`: shipped.
+- `plans/abandoned/`: stopped. Add one line at the top: the date and why.
+- `plans/` is local only (gitignored).
+<!-- /ak-repo-setup:plans -->
 
-`scripts/check-memory-cap.mjs` enforces the cap. `npm test` runs it after vitest; run it
-alone with `npm run check:memory`.
-
+<!-- ak-repo-setup:todo v2 -->
 ## TODO
 
-### Performance: dayjs optimization (deferred)
+[TODO.md](TODO.md) holds small tasks for later: each fits in one session and needs no plan. Newest first, one
+`## <task> (<priority>; noted <yyyy-mm-dd>)` section each. Remove a task when it ships. A task that needs a spec
+becomes a plan in `plans/active/`.
+<!-- /ak-repo-setup:todo -->
 
-Primary bottleneck is date/time manipulation. `TimeSoup` creates dayjs objects + `toISOString()` on every event. Fix: perform all time calculations using numeric Unix timestamps and only convert to ISO string once at the end. Key locations: `TimeSoup` in [lib/utils/utils.js](lib/utils/utils.js), timestamp handling in [lib/generators/events.js](lib/generators/events.js) and [lib/orchestrators/user-loop.js](lib/orchestrators/user-loop.js). Constraint: must preserve deterministic seeded generation inside the resolved dataset window with no forward-shift pass.
+<!-- ak-repo-setup:memory v2 -->
+## Memory
+
+[MEMORY.md](MEMORY.md) says why this repo is the way it is. Git says what changed. Never write the same thing in both.
+
+- **Add** a decision and its reason (who made it, what was rejected), or something learned that the code does not show (a
+  measured fact, an outside limit, a dead end). Never secrets or customer data.
+- **Never add** what shipped, files changed, versions, PR lists or test counts. Most commits need no entry.
+- **Read it** before you change behavior a past decision set. Never `@`-import it.
+- **A reversed decision**: add a new entry that says what it replaces. Move the old one to the archive.
+- **It archives itself** at 5,000 words: move whole entries word for word, oldest first, into
+  `memory-archive/YYYY-MM.md`, and never edit them there. Look there for early choices. Run `node scripts/check-memory-cap.mjs`
+  before each commit.
+<!-- /ak-repo-setup:memory -->
+
+<!-- ak-repo-setup:guardrails v2 -->
+## Guardrails
+
+- No AI attribution in any commit, tag, PR, issue or release: no Co-Authored-By trailer for an AI tool, no
+  "Generated with" footer. `.claude/hooks/block-ai-attribution.sh` blocks it, and `.claude/settings.json` turns
+  Claude Code's attribution off.
+- oxlint lints each JS or TS file an agent writes (`.claude/hooks/oxlint-on-edit.sh`). Fix what it reports.
+  Repo rules and overrides go in `oxlint.config.mts`; ak-repo-setup never rewrites that file.
+- The hook files in `.claude/hooks/` come from ak-repo-setup. Do not edit them here. Change them in ak-repo-setup,
+  then run its apply in this repo.
+<!-- /ak-repo-setup:guardrails -->

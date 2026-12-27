@@ -27,6 +27,8 @@
 		"scripts/",
 		"docs/",
 		".claude/skills/",
+		"!.claude/skills/verify/",
+		"!.claude/skills/self-improve/",
 		"package.json",
 		"README.md",
 		"CHANGELOG.md",

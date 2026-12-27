@@ -244,7 +244,7 @@ time, and event), so `insert_id` is unique in every events file. A fresh
 regeneration of those two dungeons reproduces the old repeats until the engine
 gets a cross-user uniqueness pass. No event, count, or eval number changed.
 
-The gzipped delivery copy comes from `plans/archived/verticals-reeval/export-desktop.mjs`
+The gzipped delivery copy comes from `plans/completed/verticals-reeval/export-desktop.mjs`
 (local tooling, not in the package). Any engine change can shift the generated
 data, so re-measure the eval numbers after an upgrade.
 
