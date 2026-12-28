@@ -3,5 +3,5 @@
   "skip": {
     "skills.deploy": "the release-check skill does this job; AK publishes to npm by hand"
   },
-  "version": 2
+  "version": 3
 }
